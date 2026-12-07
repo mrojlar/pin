@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Criterio</title>
+<meta property="og:title" content="Criterio">
+<style>
+  :root { --acento: #0071e3; --acento-suave: #e8f2fd; --texto: #1d1d1f; --texto-2: #6e6e73; --linea: #e5e5ea; --fondo: #f5f5f7; --exito: #1f9d4c; --peligro: #d70015; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--fondo); color: var(--texto); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; border: 0; cursor: pointer; }
+  .pg { max-width: 640px; margin: 0 auto; padding: 24px 18px 120px; }
+  .marca { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 18px 0 26px; font-weight: 700; font-size: 20px; }
+  .marca i { width: 34px; height: 34px; border-radius: 10px; background: var(--acento); color: #fff; display: grid; place-items: center; font-style: normal; }
+  .caja { background: #fff; border-radius: 18px; padding: 22px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  h1 { font-size: 26px; margin: 0 0 6px; } h2 { font-size: 20px; margin: 0 0 6px; }
+  .sub { color: var(--texto-2); margin: 0 0 18px; line-height: 1.45; }
+  .pin { width: 100%; font-size: 40px; letter-spacing: 10px; text-align: center; padding: 14px; border: 2px solid var(--linea); border-radius: 16px; outline: none; font-weight: 700; }
+  .pin:focus, .entrada:focus { border-color: var(--acento); }
+  .entrada { width: 100%; font-size: 18px; padding: 14px 16px; border: 2px solid var(--linea); border-radius: 14px; outline: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 14px; font-weight: 600; font-size: 17px; background: #e9e9ee; color: var(--texto); }
+  .btn.primario { background: var(--acento); color: #fff; } .btn.ancho { width: 100%; margin-top: 16px; } .btn:disabled { opacity: .45; }
+  .error { color: var(--peligro); font-weight: 600; margin-top: 12px; min-height: 1.2em; }
+  .sugerencias { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .sugerencias button { text-align: left; background: var(--acento-suave); color: var(--acento); padding: 12px 14px; border-radius: 12px; font-weight: 600; }
+  .elegido { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #effaf2; color: var(--exito); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .elegido button { background: none; color: var(--texto-2); font-weight: 500; }
+  .reglas { margin: 16px 0 0; padding-left: 20px; color: var(--texto-2); line-height: 1.6; }
+  .kc-cab { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; font-size: 17px; }
+  .kc-cab span { font-weight: 700; color: var(--acento); }
+  .kc-num { text-align: center; color: var(--texto-2); margin-bottom: 10px; font-weight: 600; }
+  .kc-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kc-op { min-height: 130px; border-radius: 16px; color: #fff; font-size: 18px; font-weight: 700; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .kc-op span { font-size: 34px; line-height: 1; }
+  .kc-msg { background: #fff; border-radius: 18px; padding: 40px 20px; text-align: center; font-size: 26px; font-weight: 700; line-height: 1.4; }
+  .kc-msg small { display: block; font-size: 16px; color: var(--texto-2); font-weight: 500; margin-top: 10px; }
+  .kc-msg.ok { background: #26890c; color: #fff; } .kc-msg.mal { background: #e21b3c; color: #fff; } .kc-msg.ok small, .kc-msg.mal small { color: rgba(255,255,255,.9); }
+  .kc-lista { margin-top: 10px; max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+  .kc-al { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-size: 16px; }
+  .kc-al.on { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+  .kc-t { background: #fff; border-radius: 16px; padding: 14px 16px; font-size: 19px; font-weight: 700; line-height: 1.35; text-align: center; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .kc-img { text-align: center; margin-bottom: 10px; } .kc-img img { max-width: 100%; max-height: 34vh; border-radius: 12px; background: #fff; cursor: zoom-in; }
+  .kc-ops.con-t .kc-op { min-height: 84px; font-size: 16px; } .kc-ops.con-t .kc-op span { font-size: 26px; }
+  .av-prev { display: flex; justify-content: center; margin: 18px 0 8px; }
+  .av-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .av-fila button { width: 48px; height: 48px; border-radius: 12px; background: var(--fondo); font-size: 26px; line-height: 1; border: 2px solid transparent; }
+  .av-fila button.on { border-color: var(--acento); background: var(--acento-suave); }
+  .av-fila button.col { width: 38px; height: 38px; border-radius: 50%; }
+  .av-tit { font-weight: 600; color: var(--texto-2); margin-top: 12px; font-size: 14px; }
+  .preg { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .preg-t { font-weight: 650; font-size: 18px; line-height: 1.4; margin-bottom: 12px; }
+  .preg img { max-width: 100%; border-radius: 12px; margin-bottom: 12px; display: block; }
+  .foto { margin-bottom: 12px; } .foto img { display: inline-block; margin: 0; max-height: 60vh; }
+  @media (min-width: 640px) { .foto.lado { float: right; margin: 0 0 10px 14px; max-width: 50%; } .foto.lado.izq { float: left; margin: 0 14px 10px 0; } .preg::after { content: ''; display: block; clear: both; } }
+  .ver-img { position: fixed; top: 10px; right: 10px; z-index: 50; background: #fff; color: #1d1d1f; border: 1px solid #d1d1d6; border-radius: 999px; padding: 9px 14px; font-size: 15px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+  .intro-capa { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.85); overflow: auto; padding: 56px 12px 20px; text-align: center; }
+  .intro-capa img { max-width: 100%; border-radius: 10px; background: #fff; }
+  .intro-capa p { color: #fff; font-size: 16px; line-height: 1.45; text-align: left; max-width: 760px; margin: 0 auto 12px; white-space: pre-line; }
+  .intro-capa .cerrar { position: fixed; top: 10px; right: 10px; background: #fff; color: #1d1d1f; border-radius: 999px; padding: 9px 14px; font-weight: 600; border: 0; font-size: 15px; }
+  .op { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; margin-top: 8px; border: 2px solid var(--linea); border-radius: 14px; background: #fff; font-size: 16.5px; }
+  .op b { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #c7c7cc; display: grid; place-items: center; flex-shrink: 0; color: var(--texto-2); font-size: 14px; }
+  .op.sel { border-color: var(--acento); background: var(--acento-suave); } .op.sel b { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--linea); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; }
+  .barra .reloj { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; }
+  .progreso { flex: 1; height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; } .progreso span { display: block; height: 100%; background: var(--acento); }
+  .paso { color: var(--texto-2); font-weight: 600; margin-bottom: 8px; }
+  .velo { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fff; background: rgba(215,0,21,.95); }
+  .velo.bloqueo { background: rgba(28,28,30,.96); } .velo h2 { font-size: 26px; } .velo p { line-height: 1.5; max-width: 420px; }
+  .velo .grande { font-size: 56px; }
+  .dlg-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.38); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .dlg { background: #fff; border-radius: 18px; max-width: 380px; width: 100%; padding: 22px 20px 16px; text-align: center; }
+  .dlg p { color: var(--texto-2); line-height: 1.45; } .dlg .botones { display: flex; gap: 10px; } .dlg .botones .btn { flex: 1; }
+  .fin { text-align: center; padding-top: 40px; } .fin .grande { font-size: 64px; } .nota { font-size: 56px; font-weight: 800; color: var(--acento); margin: 10px 0; }
+  .ind { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .ind-t { font-weight: 650; margin-bottom: 10px; line-height: 1.35; }
+  .nivel { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-top: 6px; border: 2px solid var(--linea); border-radius: 12px; background: #fff; line-height: 1.35; }
+  .nivel small { display: block; color: var(--texto-2); font-weight: 400; margin-top: 2px; }
+  .nivel.sel { border-color: var(--acento); background: var(--acento-suave); }
+  .evaluado { font-size: 18px; margin: 22px 0 10px; }
+  .aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 12px 18px; border-radius: 14px; z-index: 70; max-width: 90%; text-align: center; }
+  .cargando { text-align: center; color: var(--texto-2); padding: 60px 0; }
+   
+  .escaner { position: fixed; inset: 0; z-index: 80; background: #000; color: #fff; display: flex; flex-direction: column; }
+  .esc-cab, .esc-pie { display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(20,20,22,.96); }
+  .esc-pie { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .esc-tit { flex: 1; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.25; min-width: 0; }
+  .esc-tit small { display: block; font-weight: 500; font-size: 12.5px; opacity: .75; }
+  .esc-btn { background: rgba(255,255,255,.14); color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 14.5px; }
+  .esc-visor { position: relative; flex: 1; min-height: 0; }
+  .esc-visor video, .esc-visor canvas.capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .esc-pista { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(0,0,0,.62); padding: 8px 14px; border-radius: 12px; font-size: 14px; text-align: center; max-width: 90%; }
+  .esc-res { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); min-width: 240px; max-width: 92%; text-align: center; padding: 14px 20px; border-radius: 18px; font-size: 20px; line-height: 1.3; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .esc-res b { font-size: 30px; } .esc-res small { display: block; font-size: 13.5px; opacity: .9; margin-top: 2px; }
+  .esc-res.ok { background: #1f9d55; } .esc-res.duda { background: #c98500; } .esc-res.mal { background: #d70015; } .esc-res.ya { background: #3a3a3c; }
+  .esc-rev { position: absolute; inset: 0; background: rgba(20,20,22,.97); overflow-y: auto; padding: 16px; }
+  .esc-rev h2 { margin: 4px 0 6px; font-size: 20px; } .esc-rev p { color: #c7c7cc; margin: 0 0 12px; line-height: 1.4; }
+  .esc-rev canvas { max-width: 100%; max-height: 42vh; display: block; margin: 0 auto 12px; border-radius: 8px; }
+  .esc-fila { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #2c2c2e; margin-bottom: 8px; flex-wrap: wrap; }
+  .esc-fila .n { width: 34px; font-weight: 800; }
+  .esc-fila button { width: 44px; height: 44px; border-radius: 50%; background: #3a3a3c; color: #fff; font-weight: 700; font-size: 15px; border: 2px solid #48484a; }
+  .esc-fila button.sel { background: #0071e3; border-color: #0071e3; }
+  .esc-fila button.blanco { width: auto; border-radius: 22px; padding: 0 14px; font-size: 13px; }
+  .sinc { font-size: 15px; min-width: 22px; text-align: center; } .sinc.ok { color: var(--exito); font-weight: 700; } .sinc.mal { animation: parpadeo 1.2s infinite; }
+  @keyframes parpadeo { 50% { opacity: .35; } }
+  .sinc-banda { position: sticky; top: 0; z-index: 40; background: #fff4d6; color: #6b4a00; border: 1px solid #f1d48a; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14.5px; line-height: 1.4; }
+  .desb { display: flex; gap: 8px; margin-top: 18px; } .desb input { width: 120px; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 10px; border-radius: 12px; border: 0; font-weight: 700; }
+  .desb-err { font-size: 13.5px; opacity: .75; min-height: 1.3em; }
+  .fin-sinc { font-weight: 600; }
+  .enlace-no-soy { background: none; color: var(--acento, #0071e3); font-size: 13px; text-decoration: underline; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="pg" id="raiz"><div class="cargando">Cargando…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+'use strict';
+ 
+var ESCOD = ((location.search.match(/[?&]esc=([A-Za-z0-9]{20,})/) || [])[1]) || '';
+var CONFIG = {"apiKey":"AIzaSyCE7kECMcGI6EgyRbeClsXazPEdjzKFun8","authDomain":"criterio-pin.firebaseapp.com","databaseURL":"https://criterio-pin-default-rtdb.europe-west1.firebasedatabase.app","projectId":"criterio-pin","appId":"1:666496292965:web:3f97b1f9b397ddc5048e8c"};
+if (CONFIG === 'CONFIG_FIREBASE') CONFIG = null;
+
+(function () {
+  var m = location.search.match(/[?&]ir=([^&]+)/); if (!m) return;
+  var u = ''; try { u = decodeURIComponent(m[1]); } catch (e) {}
+  if (/^https:\/\/script\.google\.com\//.test(u)) { CONFIG = null; window.__IR = u; location.replace(u); }
+})();
+var X = { uid: '', pin: '', ses: null, nombre: '', alumnoId: '', resp: {}, pos: 0, salidas: 0, perdonadas: 0, empezado: false, entregado: false };
+var db;
+function $(s) { return document.querySelector(s); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+ 
+var APODOS = { manolo: ['manuel'], manu: ['manuel'], pepe: ['jose'], pepa: ['josefa'], pepito: ['jose'], paco: ['francisco'], curro: ['francisco'], fran: ['francisco', 'francisca'], paqui: ['francisca'],
+  lola: ['dolores'], loli: ['dolores'], charo: ['rosario'], chari: ['rosario'], conchi: ['concepcion'], concha: ['concepcion'], nacho: ['ignacio'], chema: ['jose'], chus: ['jesus'], josele: ['jose'], joselu: ['jose'],
+  toni: ['antonio', 'antonia'], tony: ['antonio'], rafa: ['rafael'], javi: ['javier'], alex: ['alejandro', 'alejandra'], dani: ['daniel', 'daniela'], juanma: ['juan'], juanjo: ['juan'], josema: ['jose'],
+  migue: ['miguel'], isa: ['isabel'], mari: ['maria'], maite: ['maria', 'teresa'], tere: ['teresa'], pili: ['pilar'], nico: ['nicolas'], guille: ['guillermo'], adri: ['adrian', 'adriana'], edu: ['eduardo'],
+  santi: ['santiago'], quique: ['enrique'], kike: ['enrique'], cristi: ['cristina', 'cristian'], vicky: ['victoria'], vero: ['veronica'], bea: ['beatriz'], sole: ['soledad'], lupe: ['guadalupe'],
+  nando: ['fernando'], fer: ['fernando', 'fernanda'], encarni: ['encarnacion'], inma: ['inmaculada'], reme: ['remedios'], merche: ['mercedes'], susi: ['susana'], rocio: ['rocio'], alvarito: ['alvaro'],
+  gonzi: ['gonzalo'], sergi: ['sergio'], marta: ['marta'], pau: ['pablo', 'paula'], lucia: ['lucia'], angelito: ['angel'], chencho: ['crescencio'], moncho: ['ramon'], monchi: ['ramon'], ramoncito: ['ramon'] };
+function variantes(p) { return [p].concat(APODOS[p] || []); }
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zñ ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function aviso(t) { var a = document.createElement('div'); a.className = 'aviso'; a.textContent = t; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 3500); }
+function raiz(h) { $('#raiz').innerHTML = h; window.scrollTo(0, 0); }
+function marca() { return '<div class="marca"><i>C</i>Criterio</div>'; }
+function preguntar(titulo, texto, si, no) {
+  return new Promise(function (ok) {
+    var f = document.createElement('div'); f.className = 'dlg-fondo';
+    f.innerHTML = '<div class="dlg"><h2>' + esc(titulo) + '</h2><p>' + esc(texto || '') + '</p><div class="botones"><button class="btn" data-r="0">' + esc(no || 'Cancelar') + '</button><button class="btn primario" data-r="1">' + esc(si || 'Aceptar') + '</button></div></div>';
+    X.dialogo = true;
+    f.querySelectorAll('button').forEach(function (b) { b.onclick = function () { f.remove(); X.dialogo = false; ok(b.getAttribute('data-r') === '1'); }; });
+    document.body.appendChild(f);
+  });
+}
+
+ 
+if (window.__IR) { raiz(marca() + '<div class="cargando">Abriendo…</div>'); }
+else if (!CONFIG) { raiz(marca() + '<div class="caja"><h2>Falta la configuración</h2><p class="sub">Esta página se descarga desde Criterio (Ajustes → Modo PIN) con la configuración ya puesta.</p></div>'); }
+else {
+  firebase.initializeApp(CONFIG); db = firebase.database();
+  firebase.auth().signInAnonymously().then(function (c) { X.uid = c.user.uid; if (ESCOD) modoEscaner(); else pantallaPin(); })
+    .catch(function () { raiz(marca() + '<div class="caja"><h2>Sin conexión</h2><p class="sub">No se ha podido conectar. Revisa la conexión a internet y recarga la página.</p></div>'); });
+}
+
+function pantallaPin(err) {
+  var m = location.search.match(/[?&]pin=(\d{6})/), guardado = (m && m[1]) || sessionStorage.getItem('pin') || '';
+  raiz(marca() + '<div class="caja"><h1>Escribe el PIN</h1><p class="sub">Te lo da tu profesor en la pantalla de clase.</p>' +
+    '<input class="pin" id="pin" inputmode="numeric" maxlength="6" autocomplete="off" value="' + esc(guardado) + '" placeholder="······">' +
+    '<div class="error">' + esc(err || '') + '</div><button class="btn primario ancho" id="seguir">Entrar</button></div>');
+  var i = $('#pin'); i.focus();
+  if (!err && /^\d{6}$/.test(i.value) && m) { entrarPin(i.value); return; }
+  i.oninput = function () { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) entrarPin(i.value); };
+  $('#seguir').onclick = function () { entrarPin(i.value); };
+}
+function entrarPin(pin) {
+  if (!/^\d{6}$/.test(pin)) return pantallaPin('El PIN tiene 6 números.');
+  $('#seguir').disabled = true;
+  db.ref('sesiones/' + pin).once('value').then(function (s) {
+    var ses = s.val();
+    if (!ses) return pantallaPin('Ese PIN no existe. Revísalo.');
+    if (ses.hasta && Date.now() > Number(ses.hasta)) return pantallaPin('Se terminó el plazo para hacerla (' + fechaHasta(ses.hasta) + ').');
+    if (!ses.abierto) return pantallaPin('Ese examen o evaluación está cerrado ahora mismo.');
+    X.pin = pin; X.ses = ses; sessionStorage.setItem('pin', pin);
+    if (ses.tipo === 'concurso') return entrarConcurso();
+    var loc = leerLocal();
+    if (loc && (loc.creado !== ses.creado || loc.tipo !== ses.tipo)) { borrarLocal(); loc = null; } 
+    return db.ref('respuestas/' + pin + '/' + X.uid).once('value').then(function (r) {
+      var v = r.val();
+      
+      
+      var usar = v && v.nombre ? v : null;
+      if (loc && loc.nombre && (!usar || ((loc.uid === X.uid || !usar) && cuantas(loc) >= cuantas(usar) && (loc.t || 0) >= (Date.parse(usar.actualizado) || 0)))) usar = loc;
+      if (!usar) return pantallaNombre();
+      aplicar(usar);
+      if (usar === loc && loc.uid && loc.uid !== X.uid) X.antes = loc.uid; 
+      if (usar.estado === 'entregado') { X.entregado = true; if (v && v.estado === 'entregado') X.sinc = 'ok'; pintarFin(); if (!v || v.estado !== 'entregado') guardar({ estado: 'entregado', fin: usar.fin || new Date().toISOString() }); return; }
+      return empezar(true);
+    }).catch(function (e) {
+      
+      registrarError('leer', e);
+      if (loc && loc.nombre && loc.estado !== 'entregado') { aplicar(loc); return empezar(true); }
+      pantallaPin('No se ha podido comprobar el PIN. Revisa la conexión.');
+    });
+  }).catch(function () { pantallaPin('No se ha podido comprobar el PIN. Revisa la conexión.'); });
+}
+function fechaHasta(ms) { var d = new Date(Number(ms)); return d.getDate() + '/' + (d.getMonth() + 1) + ' a las ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+ 
+function noSoyYo() {
+  try { db.ref('control/' + X.pin + '/' + X.uid + '/nota').off(); } catch (e) {}
+  firebase.auth().signOut().then(function () { return firebase.auth().signInAnonymously(); }).then(function (c) {
+    X.uid = c.user.uid; X.nombre = ''; X.alumnoId = ''; X.resp = {}; X.pos = 0; X.salidas = 0; X.inicio = null; X.orden = null; X.entregado = false; X.empezado = false;
+    pantallaNombre();
+  }).catch(function () { location.reload(); });
+}
+function botonNoSoy() { return X.ses && X.ses.tipo === 'eval' && X.nombre ? '<button class="btn ancho" id="no-soy" style="margin-top:12px">¿No eres ' + esc(X.nombre.split(' ')[0]) + '? Hacerla con tu nombre</button>' : ''; }
+function activarNoSoy() { var b = $('#no-soy'); if (b) b.onclick = noSoyYo; }
+function pantallaNombre(err, noLista) {
+  var ses = X.ses, co = ses.tipo === 'eval' && ses.modo === 'co';
+  raiz(marca() + '<div class="caja"><h2>' + esc(ses.titulo) + '</h2><p class="sub">Escribe tu <b>nombre y apellidos</b> y tócalo en la lista.' + (co ? ' En la coevaluación es obligatorio elegirte de la lista.' : '') + '</p>' +
+    '<input class="entrada" id="nom" autocomplete="off" placeholder="Nombre y apellidos" value="' + esc(X.nombre) + '">' +
+    '<div class="sugerencias" id="sug"></div><div id="eleg"></div><div class="error">' + esc(err || '') + '</div>' +
+    '<button class="btn primario ancho" id="seguir">Continuar</button>' + (noLista ? '<button class="btn ancho" id="no-lista">No salgo en la lista</button>' : '') + '</div>');
+  if ($('#no-lista')) $('#no-lista').onclick = function () { X.sinLista = true; $('#seguir').onclick(); };
+  var i = $('#nom');
+  var pintarSug = function () {
+    var q = norm(i.value), l = [];
+    if (q.length >= 2) {
+      var pal = q.split(' ');
+      l = (ses.alumnos || []).filter(function (a) { var n = ' ' + norm(a.n) + ' '; return pal.every(function (p) { return variantes(p).some(function (w) { return n.indexOf(' ' + w) >= 0; }); }); }).slice(0, 5);
+    }
+    $('#sug').innerHTML = X.alumnoId ? '' : l.map(function (a) { return '<button data-id="' + esc(a.id) + '">' + esc(a.n) + '</button>'; }).join('');
+    $('#sug').querySelectorAll('button').forEach(function (b) { b.onclick = function () { X.alumnoId = b.getAttribute('data-id'); i.value = b.textContent; X.nombre = b.textContent; pintarEleg(); pintarSug(); }; });
+  };
+  var pintarEleg = function () {
+    $('#eleg').innerHTML = X.alumnoId ? '<div class="elegido">✓ ' + esc(X.nombre) + '<button id="cambiar">Cambiar</button></div>' : '';
+    if (X.alumnoId) { i.style.display = 'none'; $('#cambiar').onclick = function () { X.alumnoId = ''; i.style.display = ''; i.value = ''; pintarEleg(); pintarSug(); i.focus(); }; }
+  };
+  i.oninput = function () { X.alumnoId = ''; pintarSug(); };
+  pintarSug(); pintarEleg();
+  $('#seguir').onclick = function () {
+    X.nombre = X.alumnoId ? X.nombre : i.value.trim().replace(/\s+/g, ' ');
+    if (X.nombre.split(' ').length < 2) return pantallaNombre('Escribe tu nombre y al menos un apellido.');
+    if (co && !X.alumnoId) return pantallaNombre('Toca tu nombre en la lista que sale al escribir.');
+    
+    if (X.ses.tipo === 'examen' && !X.alumnoId && (ses.alumnos || []).length && !X.sinLista) return pantallaNombre('Toca tu nombre en la lista que sale al escribir. Si no sales, escribe tu nombre como en el instituto o pulsa «No salgo en la lista».', true);
+    if (X.ses.tipo === 'eval' && X.alumnoId && X.ses.hechos && X.ses.hechos[X.alumnoId]) return pantallaNombre('Ya hay una entregada con el nombre de ' + X.nombre + '. Solo se puede enviar una vez. Si no la hiciste tú, díselo a tu profesor.');
+    if (X.ses.tipo === 'concurso') return unirseConcurso({ nombre: X.nombre, alumnoId: X.alumnoId || '' });
+    portada();
+  };
+}
+
+
+
+var KC = { colores: ['#e21b3c', '#1368ce', '#d89e00', '#26890c', '#864cbf', '#0aa3a3'], formas: ['▲', '◆', '●', '■', '★', '✚'] };
+function entrarConcurso() {
+  return db.ref('concurso_j/' + X.pin + '/' + X.uid).once('value').then(function (s) {
+    var v = s.val();
+    if (v && (v.nombre || v.equipo)) { KC.yo = v; return jugarConcurso(); } 
+    if (X.ses.modo === 'equipos') return pantallaEquipo();
+    pantallaNombre();
+  });
+}
+ 
+function pantallaEquipo(err) {
+  var ses = X.ses; KC.sel = KC.sel || {};
+  raiz(marca() + '<div class="caja"><h2>' + esc(ses.titulo) + '</h2><p class="sub">Jugáis <b>por equipos</b> con este móvil. Poned nombre al equipo y marcad quiénes sois.</p>' +
+    '<input class="entrada" id="eq" autocomplete="off" maxlength="30" placeholder="Nombre del equipo" value="' + esc(KC.equipo || '') + '">' +
+    '<input class="entrada" id="busca" autocomplete="off" placeholder="Buscar compañero…" style="margin-top:12px;font-size:16px;padding:10px 14px">' +
+    '<div class="kc-lista" id="kl"></div><div class="error">' + esc(err || '') + '</div><button class="btn primario ancho" id="seguir">Entrar al concurso</button></div>');
+  var pintar = function () {
+    var q = norm($('#busca').value);
+    $('#kl').innerHTML = (ses.alumnos || []).filter(function (a) { return KC.sel[a.id] || !q || norm(a.n).indexOf(q) >= 0; }).map(function (a) {
+      return '<label class="kc-al' + (KC.sel[a.id] ? ' on' : '') + '"><input type="checkbox" data-id="' + esc(a.id) + '"' + (KC.sel[a.id] ? ' checked' : '') + '> ' + esc(a.n) + '</label>';
+    }).join('');
+    $('#kl').querySelectorAll('input').forEach(function (c) { c.onchange = function () { if (c.checked) KC.sel[c.getAttribute('data-id')] = true; else delete KC.sel[c.getAttribute('data-id')]; c.parentNode.classList.toggle('on', c.checked); }; });
+  };
+  $('#busca').oninput = pintar; $('#eq').oninput = function () { KC.equipo = this.value; };
+  pintar();
+  $('#seguir').onclick = function () {
+    var eq = $('#eq').value.trim(), m = Object.keys(KC.sel);
+    if (!eq) return pantallaEquipo('Poned un nombre al equipo.');
+    if (!m.length) return pantallaEquipo('Marcad quiénes formáis el equipo.');
+    unirseConcurso({ equipo: eq, nombre: eq, miembros: m });
+  };
+}
+ 
+var AV_BASES = ['🐶', '🐱', '🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐨', '🐰', '🐻', '🐷', '🐙', '🦄', '🐲', '👽', '🤖', '🐧'];
+var AV_GORROS = ['', '🎩', '👑', '🧢', '🎓', '⛑️', '🎀', '🪖'];
+var AV_GAFAS = ['', '👓', '🕶️', '🥽'];
+var AV_COLORES = ['#e21b3c', '#1368ce', '#d89e00', '#26890c', '#864cbf', '#0aa3a3', '#ff6b9a', '#3a3a3c'];
+
+var AV_OJOS = [0.42, 0.52, 0.55, 0.50, 0.30, 0.45, 0.50, 0.45, 0.50, 0.64, 0.45, 0.40, 0.38, 0.33, 0.45, 0.50, 0.50, 0.20];
+var AV_GAFA = [0.36, 0.34, 0.32, 0.36, 0.40, 0.34, 0.34, 0.36, 0.34, 0.30, 0.36, 0.36, 0.36, 0.26, 0.34, 0.38, 0.38, 0.24];
+function avatarHtml(av, tam) {
+  if (!av) return '';
+  tam = tam || 44;
+  var ib = Number(av.b) || 0, b = AV_BASES[ib] || AV_BASES[0], h = AV_GORROS[Number(av.h) || 0] || '', g = AV_GAFAS[Number(av.g) || 0] || '', c = AV_COLORES[Number(av.c) || 0] || AV_COLORES[0];
+  var gt = AV_GAFA[ib] || 0.36, gy = (0.19 + 0.62 * (AV_OJOS[ib] === undefined ? 0.45 : AV_OJOS[ib])) * tam - gt * tam / 2;
+  return '<span style="position:relative;display:inline-block;flex-shrink:0;vertical-align:middle;width:' + tam + 'px;height:' + tam + 'px;border-radius:50%;background:' + c + ';box-shadow:0 2px 0 rgba(0,0,0,.2)">' +
+    '<span style="position:absolute;left:0;right:0;top:' + Math.round(tam * 0.19) + 'px;text-align:center;font-size:' + Math.round(tam * 0.62) + 'px;line-height:1">' + b + '</span>' +
+    (g ? '<span style="position:absolute;left:0;right:0;top:' + Math.round(gy) + 'px;text-align:center;font-size:' + Math.round(tam * gt) + 'px;line-height:1">' + g + '</span>' : '') +
+    (h ? '<span style="position:absolute;left:0;right:0;top:-' + Math.round(tam * 0.30) + 'px;text-align:center;font-size:' + Math.round(tam * 0.46) + 'px;line-height:1">' + h + '</span>' : '') + '</span>';
+}
+function verFotoGrande(src) {
+  var c = document.createElement('div'); c.className = 'intro-capa';
+  c.innerHTML = '<button class="cerrar">Cerrar ✕</button><img src="' + esc(src) + '" alt="">';
+  c.onclick = function () { c.remove(); };
+  document.body.appendChild(c);
+}
+function pantallaAvatar(v) {
+  KC.av = KC.av || { b: Math.floor(Math.random() * AV_BASES.length), h: 0, g: 0, c: Math.floor(Math.random() * AV_COLORES.length) };
+  var a = KC.av;
+  var fila = function (clave, lista, col) {
+    return '<div class="av-fila">' + lista.map(function (x, i) {
+      return '<button class="' + (col ? 'col ' : '') + (Number(a[clave]) === i ? 'on' : '') + '" data-c="' + clave + '" data-i="' + i + '"' + (col ? ' style="background:' + x + '"' : '') + '>' + (col ? '' : (x || '🚫')) + '</button>';
+    }).join('') + '</div>';
+  };
+  raiz(marca() + '<div class="caja"><h2>Elige tu avatar</h2><p class="sub">Saldrá en la pantalla de clase junto a ' + (v.equipo ? 'vuestro equipo' : 'tu nombre') + '.</p>' +
+    '<div class="av-prev">' + avatarHtml(a, 110) + '</div>' +
+    '<div class="av-tit">Personaje</div>' + fila('b', AV_BASES) +
+    '<div class="av-tit">Gorro</div>' + fila('h', AV_GORROS) +
+    '<div class="av-tit">Gafas</div>' + fila('g', AV_GAFAS) +
+    '<div class="av-tit">Color</div>' + fila('c', AV_COLORES, true) +
+    '<button class="btn primario ancho" id="seguir">¡Listo!</button></div>');
+  document.querySelectorAll('.av-fila button').forEach(function (b) {
+    b.onclick = function () { a[b.getAttribute('data-c')] = Number(b.getAttribute('data-i')); pantallaAvatar(v); };
+  });
+  $('#seguir').onclick = function () { v.av = { b: a.b, h: a.h, g: a.g, c: a.c }; unirseConcurso(v, true); };
+}
+function unirseConcurso(v, conAvatar) {
+  if (X.ses.avatares && !conAvatar && !v.av) return pantallaAvatar(v);
+  v.t = Date.now();
+  db.ref('concurso_j/' + X.pin + '/' + X.uid).set(v).then(function () { KC.yo = v; jugarConcurso(); })
+    .catch(function () { raiz(marca() + '<div class="caja"><h2>No se ha podido entrar</h2><p class="sub">Puede que el concurso esté cerrado. Pregunta a tu profesor.</p></div>'); });
+}
+function jugarConcurso() {
+  KC.resp = KC.resp || {};
+  db.ref('concurso/' + X.pin).on('value', function (s) { KC.c = s.val() || {}; pintarConcurso(); });
+  db.ref('sesiones/' + X.pin + '/abierto').on('value', function (s) { if (s.val() === null) { KC.fin = true; pintarConcurso(); } });
+}
+function botonSalirKC() { return '<button class="btn primario ancho" id="kc-salir">🏠 Volver al inicio</button>'; }
+function activarSalirKC() {
+  var b = $('#kc-salir'); if (!b) return;
+  b.onclick = function () {
+    try { db.ref('concurso/' + X.pin).off(); db.ref('sesiones/' + X.pin + '/abierto').off(); } catch (e) {}
+    try { sessionStorage.removeItem('pin'); history.replaceState(null, '', location.pathname); } catch (e) {}
+    KC.yo = null; KC.c = null; KC.resp = {}; KC.fin = false; KC.sel = {}; KC.equipo = ''; KC.av = null;
+    X.pin = ''; X.ses = null; X.nombre = ''; X.alumnoId = '';
+    pantallaPin();
+  };
+}
+function pintarConcurso() {
+  var c = KC.c || {}, e = c.estado || {}, yo = KC.yo || {}, mm = (c.marcador || {})[X.uid] || null;
+  var cab = '<div class="kc-cab"><b style="display:flex;align-items:center;gap:10px">' + avatarHtml(yo.av, 36) + esc(yo.equipo || yo.nombre || '') + '</b>' + (mm ? '<span>' + (mm.p || 0) + ' pts</span>' : '') + '</div>';
+  if (KC.fin && e.fase !== 'fin') { raiz(cab + '<div class="kc-msg">El concurso ha terminado.<small>Ya puedes cerrar esta pantalla.</small></div>' + botonSalirKC()); return activarSalirKC(); }
+  if (e.fase === 'pregunta') {
+    var p = c.pregunta || {}, n = e.n;
+    if (KC.resp[n] !== undefined) return raiz(cab + '<div class="kc-msg">⏳<br>Respuesta enviada.<br><small>Mira la pantalla.</small></div>');
+    raiz(cab + '<div class="kc-num">Pregunta ' + (n + 1) + ' de ' + e.total + '</div>' + (p.t ? '<div class="kc-t">' + esc(p.t) + '</div>' : '') +
+      (p.img ? '<div class="kc-img"><img src="' + esc(p.img) + '" alt="" id="kc-foto"></div>' : '') + '<div class="kc-ops' + (p.t || p.img ? ' con-t' : '') + '">' + (p.o || []).map(function (o, k) {
+      return '<button class="kc-op" data-k="' + k + '" style="background:' + KC.colores[k % 6] + '"><span>' + KC.formas[k % 6] + '</span>' + esc(o) + '</button>';
+    }).join('') + '</div>');
+    if ($('#kc-foto')) $('#kc-foto').onclick = function () { verFotoGrande(this.src); };
+    document.querySelectorAll('.kc-op').forEach(function (b) {
+      b.onclick = function () {
+        var k = Number(b.getAttribute('data-k')); KC.resp[n] = k; pintarConcurso();
+        var ts = firebase.database && firebase.database.ServerValue ? firebase.database.ServerValue.TIMESTAMP : Date.now();
+        db.ref('concurso_r/' + X.pin + '/' + n + '/' + X.uid).set({ k: k, t: ts }).catch(function () { delete KC.resp[n]; pintarConcurso(); });
+      };
+    });
+    return;
+  }
+  if (e.fase === 'resultado' || e.fase === 'clasif') {
+    if (!mm) return raiz(cab + '<div class="kc-msg">Mira la pantalla.</div>');
+    return raiz(cab + '<div class="kc-msg ' + (mm.ok ? 'ok' : 'mal') + '">' + (mm.ok ? '✓<br>¡Correcto!<br><b>+' + mm.ult + '</b>' : mm.nada ? '⌛<br>Sin respuesta' : '✗<br>Incorrecto') +
+      '<small>Vas ' + mm.pos + '.º · ' + mm.p + ' puntos</small></div>');
+  }
+  if (e.fase === 'fin') {
+    raiz(cab + '<div class="kc-msg">🏁<br>' + (mm ? 'Has quedado <b>' + mm.pos + '.º</b><small>' + mm.p + ' puntos · ' + mm.a + ' aciertos</small>' : 'Fin del concurso') + '</div>' +
+      '<p class="sub" style="text-align:center;margin:18px 0 0">¡Concurso terminado! Ya puedes cerrar esta pantalla.</p>' + botonSalirKC());
+    return activarSalirKC();
+  }
+  raiz(cab + '<div class="kc-msg">🎮<br>¡Ya estás dentro!<br><small>Mira la pantalla de clase: el concurso empieza enseguida.</small></div>');
+}
+
+ 
+function semilla() { var s = 0, t = X.uid + X.pin; for (var k = 0; k < t.length; k++) s = (s * 31 + t.charCodeAt(k)) % 233280; return s || 7; }
+function barajar(n, s) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (var j = n - 1; j > 0; j--) { s = (s * 9301 + 49297) % 233280; var k = Math.floor(s / 233280 * (j + 1)); var t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+function prepararOrden() {
+  if (X.orden) return;
+  var ps = X.ses.preguntas || [], op = X.ses.opciones || {}, s = semilla();
+  
+  var sel = ps.map(function (x, i) { return i; }), c = op.cuantas;
+  if (c && c.n && c.n < ps.length) {
+    if (c.modo === 'distintas') sel = barajar(ps.length, (s + 101) % 233280).slice(0, c.n).sort(function (a, b) { return a - b; });
+    else { var ix = {}; ps.forEach(function (q, i) { ix[q.id] = i; }); sel = (c.fijas || []).map(function (id) { return ix[id]; }).filter(function (i) { return i !== undefined; }).slice(0, c.n).sort(function (a, b) { return a - b; }); if (!sel.length) sel = ps.map(function (x, i) { return i; }).slice(0, c.n); }
+  }
+  var p = op.aleatorioP ? barajar(sel.length, s).map(function (k) { return sel[k]; }) : sel, o = {};
+  ps.forEach(function (q, i) { o[q.id] = op.aleatorioR ? barajar(q.o.length, s + i * 17 + 3) : q.o.map(function (x, k) { return k; }); });
+  X.orden = { p: p, o: o };
+}
+function portada() {
+  var ses = X.ses;
+  if (ses.tipo === 'eval') return empezar();
+  var op = ses.opciones || {}, t = op.tiempo || {};
+  prepararOrden();
+  var reglas = ['Tienes ' + X.orden.p.length + ' preguntas.', t.modo === 'total' ? 'Tiempo: ' + t.min + ' minutos en total.' : t.modo === 'pregunta' ? t.seg + ' segundos por pregunta.' : 'Sin límite de tiempo.',
+    op.atras === false ? 'Una pregunta cada vez: no podrás volver atrás.' : 'Puedes cambiar respuestas hasta entregar.',
+    'No salgas de esta pantalla ni abras otras aplicaciones: tu profesor recibe un aviso' + (op.bloquear ? ' y el examen se bloquea.' : '.')];
+  var it0 = ses.intro, introH = it0 && (it0.t || it0.img) ? '<div style="margin:10px 0 14px">' + (it0.t ? '<p style="white-space:pre-line">' + esc(it0.t) + '</p>' : '') + (it0.img ? '<img src="' + it0.img + '" alt="" style="max-width:100%;border-radius:10px">' : '') + '<p class="sub">Durante el examen la tienes en el botón «🖼️ Ver imagen».</p></div>' : '';
+  raiz(marca() + '<div class="caja"><h2>' + esc(ses.titulo) + '</h2><p class="sub">' + esc(X.nombre) + '</p>' + introH + '<ul class="reglas">' + reglas.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+    '<button class="btn primario ancho" id="empezar">Empezar</button></div>');
+  $('#empezar').onclick = function () { empezar(); };
+}
+function empezar(vuelve) {
+  if (X.ses.tipo === 'eval') { X.empezado = true; if (!X.inicio) X.inicio = new Date().toISOString(); guardar({}); vigilarEnvios(); return pintarEval(); }
+  prepararOrden();
+  if (!vuelve) return conectarYEmpezar();
+  arrancarExamen(true);
+}
+ 
+function conectarYEmpezar() {
+  raiz(marca() + '<div class="caja" style="text-align:center"><h2>Conectando con tu profesor…</h2><p class="sub">Un momento, no cierres esta pantalla.</p></div>');
+  var hecho = false;
+  X.inicio = new Date().toISOString();
+  var t = setTimeout(function () { if (hecho) return; hecho = true; falloEntrada({ code: 'sin-respuesta', message: 'Firebase no contesta en 12 s' }); }, 12000);
+  enviar({}).then(function () { if (hecho) return; hecho = true; clearTimeout(t); X.inicio = new Date().toISOString(); X.tPos = Date.now(); guardar({}); arrancarExamen(false); },
+    function (e) { if (hecho) return; hecho = true; clearTimeout(t); falloEntrada(e); });
+}
+function falloEntrada(e) {
+  registrarError('entrar', e); X.inicio = null;
+  var cod = codigoError(e);
+  raiz(marca() + '<div class="caja" style="text-align:center"><div style="font-size:48px">📵</div><h2>No se ha podido conectar con tu profesor</h2>' +
+    '<p class="sub">Comprueba que tienes wifi o datos y pulsa «Reintentar». Si sigue igual, <b>enséñale esta pantalla a tu profesor</b>. Todavía no has empezado: no pierdes tiempo.</p>' +
+    '<p class="sub" style="font-size:13px">Motivo: ' + esc(cod) + (navigator.onLine === false ? ' · el móvil dice que no tiene internet' : '') + '</p>' +
+    '<button class="btn primario ancho" id="reintentar">Reintentar</button></div>');
+  $('#reintentar').onclick = function () { this.disabled = true; renovarAcceso(e).then(conectarYEmpezar, conectarYEmpezar); };
+}
+function arrancarExamen(vuelve) {
+  X.empezado = true;
+  pedirPantallaCompleta();
+  escucharControl();
+  vigilarEnvios();
+  pintarExamen();
+  if (bloqueadoAhora()) mostrarBloqueo();
+  if (vuelve) { aviso('Sigues donde lo dejaste'); guardar({}); } 
+}
+ 
+function fotoPreg(src, aj) {
+  aj = aj || {}; var tam = Number(aj.tam) || 0, pos = aj.pos || 'c';
+  return '<div class="foto' + (aj.lado ? ' lado' + (pos === 'i' ? ' izq' : '') : '') + '" style="text-align:' + ({ i: 'left', c: 'center', d: 'right' }[pos] || 'center') + '">' +
+    '<img src="' + src + '" alt=""' + (tam ? ' style="width:' + Math.max(tam, aj.lado ? tam : 35) + '%"' : '') + '></div>';
+}
+function preguntasOrdenadas() { return X.orden.p.map(function (i) { return X.ses.preguntas[i]; }); }
+function unoAUno() { var op = X.ses.opciones || {}; return op.atras === false || (op.tiempo && op.tiempo.modo === 'pregunta'); }
+function pintarExamen() {
+  var ps = preguntasOrdenadas(), uno = unoAUno();
+  var tarjeta = function (p, n) {
+    return '<div class="preg"><div class="preg-t">' + (n + 1) + '. ' + esc(p.t) + '</div>' + (p.img ? fotoPreg(p.img, p.aj) : '') +
+      X.orden.o[p.id].map(function (k, j) {
+        return '<button class="op' + (X.resp[p.id] === k ? ' sel' : '') + '" data-p="' + esc(p.id) + '" data-k="' + k + '"><b>' + 'abcdefgh'[j] + '</b>' + esc(p.o[k]) + '</button>';
+      }).join('') + '</div>';
+  };
+  var h = '<h2 style="margin:6px 0 14px">' + esc(X.ses.titulo) + '</h2>';
+  if (uno) { var p = ps[X.pos]; h += '<div class="paso">Pregunta ' + (X.pos + 1) + ' de ' + ps.length + '</div>' + tarjeta(p, X.pos) + '<button class="btn primario ancho" id="sig">' + (X.pos === ps.length - 1 ? 'Entregar' : 'Siguiente') + '</button>'; }
+  else h += ps.map(tarjeta).join('');
+  var it = X.ses.intro;
+  if (it && (it.t || it.img)) h += '<button class="ver-img" id="ver-intro">🖼️ Ver imagen</button>';
+  raiz('<div id="sinc-banda" class="sinc-banda" style="display:none"></div>' + h + '<div class="barra"><span class="reloj" id="reloj"></span><span class="progreso"><span id="prog"></span></span><span id="cont"></span><span id="sinc" class="sinc"></span><button class="btn primario" id="entregar">Entregar</button></div>');
+  pintarSinc();
+  document.querySelectorAll('.op').forEach(function (b) { b.onclick = function () {
+    var pid = b.getAttribute('data-p'); X.resp[pid] = Number(b.getAttribute('data-k'));
+    b.parentNode.querySelectorAll('.op').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    progreso(); guardar({});
+  }; });
+  if ($('#sig')) $('#sig').onclick = function () { siguiente(false); };
+  if ($('#ver-intro')) $('#ver-intro').onclick = function () {
+    var c = document.createElement('div'); c.className = 'intro-capa';
+    c.innerHTML = '<button class="cerrar">✕ Cerrar</button>' + (it.t ? '<p>' + esc(it.t) + '</p>' : '') + (it.img ? '<img src="' + it.img + '" alt="">' : '');
+    c.querySelector('.cerrar').onclick = function () { c.remove(); };
+    document.body.appendChild(c);
+  };
+  $('#entregar').onclick = function () { entregar(false); };
+  progreso(); reloj();
+}
+function progreso() {
+  var n = X.orden ? X.orden.p.length : X.ses.preguntas.length, c = Object.keys(X.resp).length;
+  if ($('#prog')) $('#prog').style.width = Math.round(c / n * 100) + '%';
+  if ($('#cont')) $('#cont').textContent = c + '/' + n;
+}
+function siguiente(porTiempo) {
+  var ps = preguntasOrdenadas(), p = ps[X.pos];
+  if (!porTiempo && X.resp[p.id] === undefined && !X.saltar) {
+    preguntar('¿Pasar sin contestar?', 'No podrás volver a esta pregunta.', 'Pasar', 'Contestar').then(function (ok) { if (ok) { X.saltar = true; siguiente(false); X.saltar = false; } });
+    return;
+  }
+  if (X.pos >= ps.length - 1) return entregar(true);
+  X.pos++; X.tPos = Date.now(); guardar({}); pintarExamen();
+}
+ 
+function pausadoAhora() { return X.bloqDesde ? Math.max(0, Date.now() - X.bloqDesde) : 0; }
+function reloj() {
+  clearInterval(X.reloj);
+  var t = (X.ses.opciones || {}).tiempo || {}, el = $('#reloj');
+  if (!t.modo || t.modo === 'no') { if (el) el.textContent = ''; return; }
+  X.tPos = X.tPos || Date.now();
+  X.reloj = setInterval(function () {
+    var quedan = t.modo === 'total' ? new Date(X.inicio).getTime() + t.min * 60000 + (X.pausa || 0) + pausadoAhora() - Date.now() : X.tPos + t.seg * 1000 + pausadoAhora() - Date.now();
+    var s = Math.max(0, Math.ceil(quedan / 1000)), txt = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+    if (X.bloqDesde) { if ($('#reloj')) $('#reloj').textContent = '⏸ ' + txt; return; }
+    if (quedan <= 0) { clearInterval(X.reloj); if (t.modo === 'total') entregar(true); else siguiente(true); return; }
+    if ($('#reloj')) $('#reloj').textContent = '⏱ ' + txt;
+  }, 250);
+}
+
+ 
+function claveLocal() { return 'criterio-pin:' + X.pin; }
+function leerLocal() { try { return JSON.parse(localStorage.getItem(claveLocal()) || 'null'); } catch (e) { return null; } }
+function borrarLocal() { try { localStorage.removeItem(claveLocal()); } catch (e) {} }
+function cuantas(v) { return v ? Object.keys(v.respuestas || {}).length : -1; }
+function aplicar(v) {
+  X.nombre = v.nombre; X.alumnoId = v.alumnoId || ''; X.resp = v.respuestas || {}; X.pos = Number(v.pos) || 0; X.salidas = Number(v.salidas) || 0;
+  X.inicio = v.inicio || null; X.orden = v.orden || null; X.pausa = Number(v.pausa) || 0; X.bloqDesde = Number(v.bloqDesde) || null;
+  X.perdLocal = Number(v.perdLocal) || 0; X.desbVisto = Number(v.desbVisto) || 0; X.tPos = Number(v.tPos) || null; X.desbCod = Number(v.desbCod) || 0;
+}
+function registro(extra) {
+  var o = { nombre: X.nombre, alumnoId: X.alumnoId || '', inicio: X.inicio, respuestas: X.resp, pos: X.pos, salidas: X.salidas,
+    total: X.ses.tipo === 'examen' ? (X.orden ? X.orden.p.length : X.ses.preguntas.length) : 0, bloquear: !!(X.ses.opciones && X.ses.opciones.bloquear), estado: 'haciendo', actualizado: new Date().toISOString(),
+    pausa: X.pausa || 0, bloqDesde: X.bloqDesde || 0, perdLocal: X.perdLocal || 0, desbVisto: X.desbVisto || 0, desbCod: X.desbCod || 0, tPos: X.tPos || 0, pv: 7, vivo: horaServidor() };
+  if (X.orden) o.orden = X.orden;
+  if (X.antes) o.antes = X.antes;
+  if (X.estadoLocal === 'entregado') { o.estado = 'entregado'; o.fin = X.finLocal; }
+  Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+  if (o.estado === 'entregado') { X.estadoLocal = 'entregado'; X.finLocal = o.fin; }
+  return o;
+}
+ 
+function enviar(extra) {
+  if (!X.pin || !X.uid) return Promise.resolve();
+  var o = registro(extra);
+  try { localStorage.setItem(claveLocal(), JSON.stringify(Object.assign({ uid: X.uid, t: Date.now(), creado: X.ses.creado, tipo: X.ses.tipo }, o))); } catch (e) {}
+  var n = X.envios = (X.envios || 0) + 1;
+  if (X.sinc !== 'err') { if (X.sinc !== 'pend') X.pendDesde = Date.now(); X.sinc = 'pend'; }
+  pintarSinc();
+  return db.ref('respuestas/' + X.pin + '/' + X.uid).set(o).then(function () {
+    if (n === X.envios) { X.sinc = 'ok'; X.fallos = 0; X.pendDesde = 0; }
+    pintarSinc();
+  }, function (e) {
+    X.fallos = (X.fallos || 0) + 1; X.sinc = 'err'; X.ultErr = codigoError(e);
+    registrarError('guardar', e); pintarSinc();
+    throw e;
+  });
+}
+function guardar(extra) {
+  return enviar(extra).then(function () { return true; }, function () {
+    if (X.fallos === 1) aviso('⚠️ No ha llegado a tu profesor: está guardado en este móvil y se reintenta solo');
+    return false;
+  });
+}
+ 
+function vigilarEnvios() {
+  if (X.vigEnvios) return;
+  try { db.ref('.info/connected').on('value', function (s) { X.conectado = s.val() === true; pintarSinc(); }); } catch (e) {}
+  var vueltas = 0;
+  X.vigEnvios = setInterval(function () {
+    vueltas++;
+    if (!X.pin || !X.uid || !X.ses) return;
+    if (X.sinc === 'pend' && X.pendDesde && Date.now() - X.pendDesde > 30000 && vueltas % 6 === 0) { guardar({}); return; }
+    if (X.sinc === 'err') { if (vueltas % 2 === 0) renovarAcceso({ code: X.ultErr }).then(function () { guardar({}); }, function () { guardar({}); }); return; }
+    if (X.sinc === 'ok' && X.empezado && !X.entregado && vueltas % 4 === 0) {
+      db.ref('respuestas/' + X.pin + '/' + X.uid + '/vivo').set(horaServidor()).catch(function (e) { X.sinc = 'err'; X.fallos = (X.fallos || 0) + 1; X.ultErr = codigoError(e); registrarError('vivo', e); pintarSinc(); });
+    }
+  }, 5000);
+}
+ 
+function renovarAcceso(e) {
+  if (!/permission|denied|PERMISSION/i.test(codigoError(e))) return Promise.resolve();
+  var u = firebase.auth().currentUser;
+  if (u) return u.getIdToken(true).catch(function () {});
+  var antes = X.uid;
+  return firebase.auth().signInAnonymously().then(function (c) { if (c.user.uid !== antes) { X.antes = X.antes || antes; X.uid = c.user.uid; X.escuchando = false; if (X.empezado) escucharControl(); } });
+}
+function horaServidor() { try { return firebase.database.ServerValue.TIMESTAMP || Date.now(); } catch (e) { return Date.now(); } }
+function codigoError(e) { return String((e && (e.code || e.message)) || e || 'desconocido').slice(0, 80); }
+ 
+function registrarError(donde, e) {
+  var r = { d: donde, c: codigoError(e), m: String((e && e.message) || '').slice(0, 160), t: Date.now(), on: navigator.onLine !== false, cx: X.conectado !== false,
+    auth: !!(firebase.auth && firebase.auth().currentUser), n: X.nombre || '', a: X.alumnoId || '', ua: String(navigator.userAgent || '').slice(0, 140) };
+  try { var l = JSON.parse(localStorage.getItem('criterio-pin-errores') || '[]'); l.push(r); localStorage.setItem('criterio-pin-errores', JSON.stringify(l.slice(-20))); } catch (x) {}
+  X.nErr = (X.nErr || 0) + 1;
+  if (X.pin && X.uid && X.nErr <= 25) try { db.ref('diag/' + X.pin + '/' + X.uid).push(r).catch(function () {}); } catch (x) {}
+}
+ 
+function pintarSinc() {
+  var s = $('#sinc'), b = $('#sinc-banda'), f = $('#fin-sinc');
+  var malo = X.sinc === 'err' || (X.sinc === 'pend' && X.pendDesde && Date.now() - X.pendDesde > 20000);
+  if (s) { s.className = 'sinc ' + (X.sinc === 'ok' ? 'ok' : malo ? 'mal' : 'pend'); s.textContent = X.sinc === 'ok' ? '✓' : malo ? '⚠️' : '⏳'; s.title = X.sinc === 'ok' ? 'Guardado' : 'Enviando…'; }
+  if (b) {
+    b.style.display = malo ? '' : 'none';
+    if (malo) b.innerHTML = (X.conectado === false ? '📵 Sin conexión.' : '⚠️ Tus respuestas no llegan a tu profesor.') + ' Están guardadas en este móvil y se envían solas cuando se pueda. <b>No cierres esta página</b>' + (X.fallos >= 3 ? ' y avisa a tu profesor.' : '.');
+  }
+  if (f) f.innerHTML = X.sinc === 'ok' ? '✓ Recibido por tu profesor.' : '⏳ Enviando tu examen a tu profesor… <b>No cierres esta pestaña todavía.</b>' + (malo ? '<br>Está guardado en este móvil. Si tarda, avisa a tu profesor.' : '');
+}
+setInterval(function () { if (X.sinc === 'pend') pintarSinc(); }, 5000);
+function entregar(forzado) {
+  if (X.entregado) return;
+  var faltan = X.ses.tipo === 'examen' ? (X.orden ? X.orden.p.length : X.ses.preguntas.length) - Object.keys(X.resp).length : 0;
+  if (!forzado) {
+    preguntar('¿Entregar?', faltan ? (faltan === 1 ? 'Te falta 1 pregunta por contestar.' : 'Te faltan ' + faltan + ' preguntas por contestar.') : 'Ya no podrás cambiar tus respuestas.', 'Entregar', 'Seguir')
+      .then(function (ok) { if (ok) entregar(true); });
+    return;
+  }
+  X.entregado = true; X.empezado = false; clearInterval(X.reloj);
+  guardar({ estado: 'entregado', fin: new Date().toISOString() });
+  pintarFin(); 
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+}
+function pintarFin() {
+  X.empezado = false; X.entregado = true; clearInterval(X.reloj); clearInterval(X.vigila);
+  var v = $('.velo'); if (v) v.remove();
+  raiz('<div class="fin"><div class="grande">✅</div><h1>' + (X.ses.tipo === 'examen' ? 'Examen entregado' : 'Enviado') + '</h1><p class="sub">' + esc(X.ses.titulo) + ' · ' + esc(X.nombre) + '</p>' +
+    '<p class="sub fin-sinc" id="fin-sinc"></p><div id="nota"></div><p class="sub" style="max-width:420px;margin:18px auto 0">Ya has terminado y tus respuestas están guardadas, no te preocupes. 👍<br>Cuando veas «✓ Recibido», <b>cierra esta pestaña</b> y <b>apaga o guarda el dispositivo</b>.</p>' +
+    (X.ses.tipo === 'eval' ? '<div style="max-width:420px;margin:0 auto">' + botonNoSoy() + '</div>' : '') + '</div>');
+  activarNoSoy(); pintarSinc();
+  
+  if (X.ses.tipo === 'examen' && X.ses.opciones && X.ses.opciones.mostrarNota) {
+    $('#nota').innerHTML = '<p class="sub">Tu profesor está corrigiendo…</p>';
+    db.ref('control/' + X.pin + '/' + X.uid + '/nota').on('value', function (s) {
+      var n = s.val(); if (n === null || n === '' || n === undefined) return;
+      $('#nota').innerHTML = '<div class="nota">' + String(Math.round(Number(n) * 100) / 100).replace('.', ',') + '</div>';
+    });
+  }
+}
+
+ 
+function pedirPantallaCompleta() { var d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen().then(function () { X.fsOk = true; }).catch(function () {}); }
+function pantallaPartida() { var sw = screen.width, sh = screen.height; return sw && sh && window.innerWidth * window.innerHeight < sw * sh * 0.6; }
+var ultima = 0;
+function salida() {
+  if (!X.empezado || X.ses.tipo !== 'examen' || X.dialogo) return;
+  var t = Date.now(); if (t - ultima < 1500) return; ultima = t;
+  X.salidas++;
+  if (X.ses.opciones && X.ses.opciones.bloquear) { if (!X.bloqDesde) X.bloqDesde = Date.now(); guardar({}); return mostrarBloqueo(); }
+  guardar({});
+  if (!$('.velo')) {
+    var d = document.createElement('div'); d.className = 'velo';
+    d.innerHTML = '<div class="grande">⚠️</div><h2>Has salido del examen</h2><p>Tu profesor ha recibido un aviso.</p><p id="partida" style="display:none;font-weight:700">Cierra la otra aplicación: el examen tiene que ocupar toda la pantalla.</p><button class="btn" style="margin-top:14px">Volver al examen</button>';
+    d.querySelector('button').onclick = function () { if (pantallaPartida()) { d.querySelector('#partida').style.display = ''; return; } d.remove(); pedirPantallaCompleta(); };
+    document.body.appendChild(d);
+  }
+}
+function bloqueadoAhora() { return !!(X.ses && X.ses.opciones && X.ses.opciones.bloquear) && X.salidas > Math.max(X.perdonadas || 0, X.perdLocal || 0); }
+function mostrarBloqueo() {
+  if (!X.bloqDesde) { X.bloqDesde = Date.now(); guardar({}); }
+  var d = $('.velo'); if (!d) { d = document.createElement('div'); document.body.appendChild(d); }
+  if (d.classList.contains('bloqueo')) return;
+  d.className = 'velo bloqueo';
+  d.innerHTML = '<div class="grande">🔒</div><h2>Examen bloqueado</h2><p>Has salido de la pantalla del examen.<br>Avisa a tu profesor: él decide si puedes seguir.</p>' +
+    '<p style="opacity:.8">⏸ Tu tiempo está parado. Tus respuestas están guardadas en este móvil. Esta pantalla se desbloquea sola.</p>' +
+    '<div class="desb"><input id="desb-cod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····" aria-label="Código del profesor"><button class="btn" id="desb-ok">Desbloquear</button></div>' +
+    '<p class="desb-err" id="desb-err">Si no se desbloquea solo, tu profesor puede escribir aquí su código.</p>';
+  if (!X.ses.desb) db.ref('sesiones/' + X.pin + '/desb').once('value').then(function (s) { if (s.val()) X.ses.desb = s.val(); }).catch(function () {});
+  $('#desb-ok').onclick = function () {
+    var c = String($('#desb-cod').value || '').replace(/\D/g, ''), e = $('#desb-err');
+    if (X.desbEspera && Date.now() < X.desbEspera) { e.textContent = 'Espera unos segundos.'; return; }
+    if (X.ses.desb && c.length === 4 && hashDesb(X.pin, c) === X.ses.desb) { X.perdLocal = X.salidas; X.desbCod = (X.desbCod || 0) + 1; X.intentosCod = 0; desbloquear(); return; }
+    X.intentosCod = (X.intentosCod || 0) + 1; if (X.intentosCod >= 3) X.desbEspera = Date.now() + 30000;
+    e.textContent = X.ses.desb ? 'Código incorrecto.' : 'Ahora mismo no se puede comprobar el código: espera a que tu profesor te desbloquee.'; $('#desb-cod').value = '';
+  };
+}
+ 
+function desbloquear() {
+  if (X.bloqDesde) { var parado = Math.max(0, Date.now() - X.bloqDesde); X.pausa = (X.pausa || 0) + parado; if (X.tPos) X.tPos += parado; X.bloqDesde = null; }
+  var v = $('.velo.bloqueo'); if (v) v.remove();
+  guardar({}); pedirPantallaCompleta(); aviso('🔓 Desbloqueado. Puedes seguir.');
+}
+ 
+function hashDesb(pin, cod) { var s = 'criterio:' + pin + ':' + cod, h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+function escucharControl() {
+  if (X.escuchando) return; X.escuchando = true;
+  db.ref('control/' + X.pin + '/' + X.uid).on('value', function (s) {
+    var c = s.val() || {};
+    if (c.entregar && !X.entregado) { X.entregado = true; X.empezado = false; X.sinc = 'ok'; aviso('Tu profesor ha entregado tu examen'); pintarFin(); return; }
+    X.perdonadas = Number(c.perdonadas) || 0;
+    
+    if ((Number(c.desb) || 0) > (X.desbVisto || 0)) { X.desbVisto = Number(c.desb); X.perdLocal = X.salidas; }
+    var bloq = bloqueadoAhora();
+    var v = $('.velo.bloqueo');
+    if (bloq && !v && X.empezado) mostrarBloqueo();
+    if (!bloq && (v || X.bloqDesde)) desbloquear();
+  });
+  db.ref('sesiones/' + X.pin + '/abierto').on('value', function (s) {
+    if (s.val() === false && X.empezado && !X.entregado) { X.entregado = true; X.empezado = false; X.sinc = 'ok'; aviso('Tu profesor ha cerrado el examen'); pintarFin(); }
+  });
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) salida(); });
+window.addEventListener('blur', salida);
+document.addEventListener('fullscreenchange', function () { if (document.fullscreenElement) X.fsOk = true; else if (X.fsOk && X.empezado) salida(); });
+window.addEventListener('resize', function () { if (X.empezado && pantallaPartida()) salida(); });
+X.vigila = setInterval(function () { if (X.empezado && !$('.velo') && ((document.hasFocus && !document.hasFocus()) || pantallaPartida())) salida(); }, 1000);
+
+ 
+function evaluados() {
+  var ses = X.ses;
+  if (ses.modo !== 'co') return [{ id: X.alumnoId || 'yo', n: 'Tú' }];
+  var g = (ses.grupos || []).filter(function (g) { return (g.a || []).indexOf(X.alumnoId) >= 0; })[0];
+  if (!g) return [];
+  return g.a.filter(function (id) { return id !== X.alumnoId; }).map(function (id) { var a = (ses.alumnos || []).filter(function (x) { return x.id === id; })[0]; return a ? { id: id, n: a.n } : null; }).filter(Boolean);
+}
+function pintarEval() {
+  var ses = X.ses, r = ses.rubrica, ev = evaluados();
+  if (!ev.length) return raiz(marca() + '<div class="caja"><h2>No estás en ningún grupo</h2><p class="sub">Avisa a tu profesor.</p></div>');
+  var h = '<h2 style="margin:6px 0 4px">' + esc(ses.titulo) + '</h2><p class="sub">' + (ses.modo === 'co' ? 'Valora a cada compañero de tu grupo.' : 'Valórate con sinceridad: elige un nivel en cada apartado.') +
+    (X.nombre ? ' <span style="white-space:nowrap">· ' + esc(X.nombre) + ' <button class="enlace-no-soy" id="no-soy-peq">no soy yo</button></span>' : '') +
+    (ses.hasta ? '<br>⏰ Puedes hacerla hasta el ' + esc(fechaHasta(ses.hasta)) + '.' : '') + '</p>';
+  ev.forEach(function (e) {
+    if (ses.modo === 'co') h += '<div class="evaluado">👤 ' + esc(e.n) + '</div>';
+    var sel = X.resp[e.id] || {};
+    r.ind.forEach(function (ind) {
+      h += '<div class="ind"><div class="ind-t">' + esc(ind.t) + '</div>' + r.niveles.map(function (n, k) {
+        return '<button class="nivel' + (sel[ind.id] === k ? ' sel' : '') + '" data-e="' + esc(e.id) + '" data-i="' + esc(ind.id) + '" data-k="' + k + '"><b>' + esc(n.n) + '</b>' + (ind.d && ind.d[k] ? '<small>' + esc(ind.d[k]) + '</small>' : '') + '</button>';
+      }).join('') + '</div>';
+    });
+  });
+  raiz(h + '<button class="btn primario ancho" id="enviar">Enviar</button>');
+  if ($('#no-soy-peq')) $('#no-soy-peq').onclick = function () { preguntar('¿No eres ' + X.nombre + '?', 'Empiezas de cero con tu nombre. Lo de ' + X.nombre.split(' ')[0] + ' se queda como estaba.', 'Empezar con mi nombre', 'Seguir').then(function (ok) { if (ok) noSoyYo(); }); };
+  document.querySelectorAll('.nivel').forEach(function (b) { b.onclick = function () {
+    var e = b.getAttribute('data-e'), i = b.getAttribute('data-i'); X.resp[e] = X.resp[e] || {}; X.resp[e][i] = Number(b.getAttribute('data-k'));
+    b.parentNode.querySelectorAll('.nivel').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    guardar({});
+  }; });
+  $('#enviar').onclick = function () {
+    var faltan = 0; ev.forEach(function (e) { r.ind.forEach(function (ind) { if (!(X.resp[e.id] && X.resp[e.id][ind.id] !== undefined)) faltan++; }); });
+    if (faltan) preguntar('¿Enviar igualmente?', 'Te faltan ' + faltan + ' apartados por valorar.', 'Enviar', 'Seguir').then(function (ok) { if (ok) entregar(true); });
+    else entregar(true);
+  };
+}
+
+ 
+ 
+
+function plantillaHoja(W, H, n, nOp) {
+  var L = { W: W, H: H, n: n, nOp: nOp, marca: 8 };
+  L.marcas = [[11, 11], [W - 11, 11], [W - 11, H - 11], [11, H - 11]]; 
+  L.qr = { x: W - 18 - 26, y: 17, t: 26 };
+  L.y0 = 62; L.x0 = 20; L.x1 = W - 20; L.yMax = H - 19;
+  var rh = 8, filasMax = Math.max(4, Math.floor((L.yMax - L.y0 - 6) / rh));
+  var cols = Math.max(1, Math.ceil(n / filasMax));
+  var porCol = Math.ceil(n / cols);
+  if (porCol < filasMax && porCol * rh < (L.yMax - L.y0 - 6) * 0.55) rh = Math.min(10, (L.yMax - L.y0 - 6) / Math.max(porCol, 1));
+  var cw = (L.x1 - L.x0) / cols;
+  var bs = Math.min(9, (cw - 13) / nOp);
+  L.r = Math.max(1.6, Math.min(2.6, bs * 0.32));
+  L.rh = rh; L.cols = cols; L.porCol = porCol; L.cw = cw; L.bs = bs;
+  L.burbujas = [];
+  for (var i = 0; i < n; i++) {
+    var c = Math.floor(i / porCol), f = i % porCol, cx = L.x0 + c * cw;
+    var fila = { num: { x: cx + 7, y: L.y0 + 6 + rh * (f + 0.5) }, b: [], hueco: [] };
+    for (var j = 0; j < nOp; j++) fila.b.push({ x: cx + 11 + bs * (j + 0.5), y: L.y0 + 6 + rh * (f + 0.5) });
+    
+    for (var k = 0; k <= nOp; k++) fila.hueco.push({ x: cx + 11 + bs * k, y: L.y0 + 6 + rh * (f + 0.5) - L.r * 1.05 });
+    L.burbujas.push(fila);
+  }
+  L.letras = [];
+  for (var c2 = 0; c2 < cols; c2++) for (var j2 = 0; j2 < nOp; j2++) L.letras.push({ t: 'ABCDEFGH'[j2], x: L.x0 + c2 * cw + 11 + bs * (j2 + 0.5), y: L.y0 + 3 });
+  return L;
+}
+
+var MEDIDAS_HOJA = { P: [210, 297], L: [297, 210], S: [148.5, 210] };
+function formatoHoja(L) { return L.W > L.H ? 'L' : L.W < 200 ? 'S' : 'P'; }
+function textoQrHoja(hojaId, n, nOp, formato) { return 'CRT1:' + hojaId + ':' + n + ':' + nOp + ':' + formato; }
+function leerTextoQr(t) {
+  var m = String(t || '').match(/^CRT1:(hp\w+):(\d+):(\d+):([PLS])$/);
+  if (!m) return null;
+  var md = MEDIDAS_HOJA[m[4]];
+  return { hojaId: m[1], n: Number(m[2]), nOp: Number(m[3]), formato: m[4], apaisada: m[4] === 'L', W: md[0], H: md[1] };
+}
+
+ 
+function resolverLineal(A, b) {
+  var n = b.length, M = A.map(function (f, i) { return f.concat([b[i]]); });
+  for (var c = 0; c < n; c++) {
+    var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    var t = M[c]; M[c] = M[p]; M[p] = t;
+    if (Math.abs(M[c][c]) < 1e-12) return null;
+    for (var r2 = 0; r2 < n; r2++) if (r2 !== c) { var k = M[r2][c] / M[c][c]; for (var c2 = c; c2 <= n; c2++) M[r2][c2] -= k * M[c][c2]; }
+  }
+  return M.map(function (f, i) { return f[n] / f[i]; });
+}
+function homografia(de, a) {
+  var A = [], b = [];
+  for (var i = 0; i < 4; i++) {
+    var x = de[i][0], y = de[i][1], u = a[i][0], v = a[i][1];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  var h = resolverLineal(A, b); if (!h) return null;
+  return function (x, y) { var w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+}
+
+ 
+ 
+function prepararGris(img) {
+  var w = img.width, h = img.height, g = new Float32Array(w * h), d = img.data;
+  for (var i = 0, p = 0; i < g.length; i++, p += 4) g[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  
+  var I = new Float64Array((w + 1) * (h + 1));
+  for (var y = 0; y < h; y++) { var s = 0; for (var x = 0; x < w; x++) { s += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + s; } }
+  return { w: w, h: h, g: g, I: I };
+}
+function mediaLocal(G, x, y, rad) {
+  var w = G.w, h = G.h, x0 = Math.max(0, x - rad), y0 = Math.max(0, y - rad), x1 = Math.min(w, x + rad + 1), y1 = Math.min(h, y + rad + 1);
+  var W1 = w + 1, s = G.I[y1 * W1 + x1] - G.I[y0 * W1 + x1] - G.I[y1 * W1 + x0] + G.I[y0 * W1 + x0];
+  return s / Math.max(1, (x1 - x0) * (y1 - y0));
+}
+ 
+function buscarMarcas(G) {
+  var w = G.w, h = G.h, rad = Math.round(Math.max(w, h) / 18), osc = new Uint8Array(w * h);
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var m = mediaLocal(G, x, y, rad); osc[y * w + x] = G.g[y * w + x] < Math.min(m * 0.62, 150) ? 1 : 0; }
+  var etiqueta = new Int32Array(w * h), cands = [], pila = new Int32Array(w * h), lab = 0;
+  var minLado = Math.max(w, h) * 0.012, maxLado = Math.max(w, h) * 0.09;
+  for (var i = 0; i < w * h; i++) {
+    if (!osc[i] || etiqueta[i]) continue;
+    lab++; var n = 0, top = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sx = 0, sy = 0;
+    pila[top++] = i; etiqueta[i] = lab;
+    while (top) {
+      var q = pila[--top], qx = q % w, qy = (q - qx) / w; n++; sx += qx; sy += qy;
+      if (qx < x0) x0 = qx; if (qx > x1) x1 = qx; if (qy < y0) y0 = qy; if (qy > y1) y1 = qy;
+      if (qx > 0 && osc[q - 1] && !etiqueta[q - 1]) { etiqueta[q - 1] = lab; pila[top++] = q - 1; }
+      if (qx < w - 1 && osc[q + 1] && !etiqueta[q + 1]) { etiqueta[q + 1] = lab; pila[top++] = q + 1; }
+      if (qy > 0 && osc[q - w] && !etiqueta[q - w]) { etiqueta[q - w] = lab; pila[top++] = q - w; }
+      if (qy < h - 1 && osc[q + w] && !etiqueta[q + w]) { etiqueta[q + w] = lab; pila[top++] = q + w; }
+    }
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (bw < minLado || bh < minLado || bw > maxLado || bh > maxLado) continue;
+    var ratio = bw / bh; if (ratio < 0.6 || ratio > 1.65) continue;
+    var lleno = n / (bw * bh); if (lleno < 0.55) continue;
+    cands.push({ x: sx / n, y: sy / n, area: n, lleno: lleno });
+  }
+  return cands;
+}
+function areaCuad(p) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += p[i].x * p[j].y - p[j].x * p[i].y; } return Math.abs(a) / 2; }
+function ordenarCiclo(ps) {
+  var cx = 0, cy = 0; ps.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
+  return ps.slice().sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+}
+function esConvexo(p) {
+  var s = 0;
+  for (var i = 0; i < 4; i++) {
+    var a = p[i], b = p[(i + 1) % 4], c = p[(i + 2) % 4];
+    var z = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (z === 0) return false; if (!s) s = Math.sign(z); else if (Math.sign(z) !== s) return false;
+  }
+  return true;
+}
+ 
+function elegirCuatro(cands) {
+  var c = cands.slice().sort(function (a, b) { return b.area - a.area; }).slice(0, 12), mejor = null, mejorA = 0;
+  for (var a = 0; a < c.length; a++) for (var b = a + 1; b < c.length; b++) for (var d = b + 1; d < c.length; d++) for (var e = d + 1; e < c.length; e++) {
+    var g = [c[a], c[b], c[d], c[e]];
+    var mx = Math.max.apply(null, g.map(function (x) { return x.area; })), mn = Math.min.apply(null, g.map(function (x) { return x.area; }));
+    if (mx / mn > 3) continue;
+    var o = ordenarCiclo(g); if (!esConvexo(o)) continue;
+    var ar = areaCuad(o); if (ar > mejorA) { mejorA = ar; mejor = o; }
+  }
+  return mejor;
+}
+function oscuridad(G, fondo, x, y) {
+  if (x < 0 || y < 0 || x >= G.w - 1 || y >= G.h - 1) return 0;
+  var x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, w = G.w, g = G.g;
+  var v = g[y0 * w + x0] * (1 - fx) * (1 - fy) + g[y0 * w + x0 + 1] * fx * (1 - fy) + g[(y0 + 1) * w + x0] * (1 - fx) * fy + g[(y0 + 1) * w + x0 + 1] * fx * fy;
+  return Math.max(0, Math.min(1, 1 - v / Math.max(30, fondo)));
+}
+
+
+
+function detectarHoja(img) {
+  var G = prepararGris(img);
+  var cands = buscarMarcas(G), cuatro = elegirCuatro(cands);
+  var qrTxt = null, qrPos = null;
+  if (window.jsQR) {
+    var r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (r) { qrTxt = r.data; var l = r.location; qrPos = { x: (l.topLeftCorner.x + l.bottomRightCorner.x) / 2, y: (l.topLeftCorner.y + l.bottomRightCorner.y) / 2 }; }
+  }
+  if (!cuatro) return { error: 'marcas', qr: leerTextoQr(qrTxt), G: G };
+  var info = leerTextoQr(qrTxt);
+  var giro = function (k) { return [cuatro[(k + 3) % 4], cuatro[k], cuatro[(k + 1) % 4], cuatro[(k + 2) % 4]]; }; 
+  
+  var k = 1;
+  if (qrPos && info) {
+    var dmin = 1e18; cuatro.forEach(function (p, i) { var dd = (p.x - qrPos.x) * (p.x - qrPos.x) + (p.y - qrPos.y) * (p.y - qrPos.y); if (dd < dmin) { dmin = dd; k = i; } });
+    return { qr: info, esquinas: giro(k), G: G, sinQr: false };
+  }
+  
+  var mejor = null;
+  for (var g = 0; g < 4; g++) {
+    var esq = giro(g), ancho = Math.hypot(esq[1].x - esq[0].x, esq[1].y - esq[0].y), alto = Math.hypot(esq[3].x - esq[0].x, esq[3].y - esq[0].y);
+    var W = ancho > alto ? 297 : 210, H = ancho > alto ? 210 : 297, L = plantillaHoja(W, H, 1, 2);
+    var Hm = homografia(L.marcas, esq.map(function (p) { return [p.x, p.y]; })); if (!Hm) continue;
+    var rec = rectificarZona(G, Hm, L.qr.x - 3, L.qr.y - 3, L.qr.t + 6, 6);
+    var txt = null;
+    if (window.jsQR) { var r2 = jsQR(rec.data, rec.width, rec.height, { inversionAttempts: 'attemptBoth' }); if (r2) txt = r2.data; }
+    var inf = leerTextoQr(txt);
+    if (inf) return { qr: inf, esquinas: esq, G: G, sinQr: false };
+    
+    var m = 0, m2 = 0, n = rec.width * rec.height;
+    for (var i = 0; i < n; i++) { var v = rec.data[i * 4] / 255; m += v; m2 += v * v; }
+    m /= n; var varz = m2 / n - m * m;
+    if (!mejor || varz > mejor.v) mejor = { v: varz, esq: esq };
+  }
+  return { qr: null, esquinas: mejor ? mejor.esq : giro(1), giros: [0, 1, 2, 3].map(giro), G: G, sinQr: true, qrCrudo: qrTxt };
+}
+ 
+function rectificarZona(G, Hm, x0, y0, t, ppm) {
+  var n = Math.round(t * ppm), data = new Uint8ClampedArray(n * n * 4);
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    var p = Hm(x0 + x / ppm, y0 + y / ppm), v = 255;
+    if (p[0] >= 0 && p[1] >= 0 && p[0] < G.w - 1 && p[1] < G.h - 1) v = G.g[Math.round(p[1]) * G.w + Math.round(p[0])];
+    var o = (y * n + x) * 4; data[o] = data[o + 1] = data[o + 2] = v; data[o + 3] = 255;
+  }
+  return { data: data, width: n, height: n };
+}
+
+ 
+function leerBurbujas(det, L) {
+  var G = det.G, E = det.esquinas;
+  var Hm = homografia(L.marcas, E.map(function (p) { return [p.x, p.y]; }));
+  if (!Hm) return null;
+  var pxmm = Math.hypot(E[1].x - E[0].x, E[1].y - E[0].y) / (L.marcas[1][0] - L.marcas[0][0]);
+  var rad = Math.max(8, Math.round(pxmm * 9));
+  var fondo = function (p) { return mediaLocal(G, Math.round(p[0]), Math.round(p[1]), rad) * 1.04; };
+  var osc = function (x, y) { var p = Hm(x, y); return oscuridad(G, fondo(p), p[0], p[1]); };
+  
+  var aro = [], N = 16; for (var a = 0; a < N; a++) aro.push([Math.cos(a / N * 2 * Math.PI), Math.sin(a / N * 2 * Math.PI)]);
+  var aros = [];
+  var despl = L.burbujas.map(function (fila) {
+    var dxs = [], dys = [];
+    fila.b.forEach(function (b) {
+      var mejor = -1, bx = 0, by = 0;
+      for (var dy = -1.6; dy <= 1.6001; dy += 0.4) for (var dx = -1.6; dx <= 1.6001; dx += 0.4) {
+        var s = 0;
+        aro.forEach(function (u) { s += osc(b.x + dx + u[0] * L.r, b.y + dy + u[1] * L.r) - osc(b.x + dx + u[0] * (L.r + 1.1), b.y + dy + u[1] * (L.r + 1.1)); });
+        if (s > mejor) { mejor = s; bx = dx; by = dy; }
+      }
+      dxs.push(bx); dys.push(by); aros.push(mejor / N);
+    });
+    var med = function (v) { var s = v.slice().sort(function (p, q) { return p - q; }); return s[Math.floor(s.length / 2)]; };
+    return { dx: med(dxs), dy: med(dys) };
+  });
+  
+  var suav = despl.map(function (d, i) {
+    var col = Math.floor(i / L.porCol), xs = [], ys = [];
+    for (var j = i - 2; j <= i + 2; j++) if (j >= 0 && j < despl.length && Math.floor(j / L.porCol) === col) { xs.push(despl[j].dx); ys.push(despl[j].dy); }
+    xs.sort(function (p, q) { return p - q; }); ys.sort(function (p, q) { return p - q; });
+    return { dx: xs[Math.floor(xs.length / 2)], dy: ys[Math.floor(ys.length / 2)] };
+  });
+  
+  var dentro = []; for (var yy = -1; yy <= 1.0001; yy += 0.25) for (var xx = -1; xx <= 1.0001; xx += 0.25) if (xx * xx + yy * yy <= 1) dentro.push([xx, yy]);
+  var ri = L.r * 0.62;
+  var filas = L.burbujas.map(function (fila, i) {
+    var o = suav[i];
+    var pts = fila.b.map(function (b) {
+      var s = 0; dentro.forEach(function (u) { s += osc(b.x + o.dx + u[0] * ri, b.y + o.dy + u[1] * ri); });
+      return { s: s / dentro.length, px: Hm(b.x + o.dx, b.y + o.dy) };
+    });
+    return { s: pts.map(function (p) { return Math.round(p.s * 1000) / 1000; }), px: pts.map(function (p) { return p.px; }) };
+  });
+  
+  aros.sort(function (p, q) { return p - q; });
+  return { filas: filas, pxmm: pxmm, Hm: Hm, L: L, desp: suav, calidad: Math.round(aros[Math.floor(aros.length / 2)] * 1000) / 1000 };
+}
+ 
+function leerBurbujasSinQr(det, W, H, n, nOp) {
+  var mejor = null;
+  (det.giros || [det.esquinas]).forEach(function (esq) {
+    var ancho = Math.hypot(esq[1].x - esq[0].x, esq[1].y - esq[0].y), alto = Math.hypot(esq[3].x - esq[0].x, esq[3].y - esq[0].y);
+    if ((ancho > alto) !== (W > H)) return;
+    var L = plantillaHoja(W, H, n, nOp), lec = leerBurbujas({ G: det.G, esquinas: esq }, L);
+    if (lec && (!mejor || lec.calidad > mejor.lec.calidad)) mejor = { lec: lec, esq: esq };
+  });
+  if (mejor) det.esquinas = mejor.esq;
+  return mejor ? mejor.lec : null;
+}
+ 
+var UMBRAL_PAPEL = { vacia: 0.2, segura: 0.34, doble: 0.55 };
+function decidirFila(s, nOp) {
+  var orden = s.slice(0, nOp).map(function (v, j) { return { v: v, j: j }; }).sort(function (a, b) { return b.v - a.v; });
+  var s1 = orden[0], s2 = orden[1] || { v: 0 };
+  if (s1.v < UMBRAL_PAPEL.vacia) return { eleg: null, dudosa: s1.v > UMBRAL_PAPEL.vacia * 0.75 };
+  var doble = s2.v >= UMBRAL_PAPEL.vacia && s2.v > UMBRAL_PAPEL.doble * s1.v;
+  return { eleg: s1.j, dudosa: doble || s1.v < UMBRAL_PAPEL.segura };
+}
+
+
+
+
+var ES = null;
+function cargarJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  return new Promise(function (ok, mal) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+}
+function modoEscaner() {
+  document.title = 'Criterio · Escáner';
+  raiz(marca() + '<div class="cargando">Abriendo el escáner…</div>');
+  db.ref('escaner/' + ESCOD).once('value').then(function (s) {
+    var d = s.val();
+    if (!d) return raiz(marca() + '<div class="caja"><h2>Escáner cerrado</h2><p class="sub">Este escáner ya se cerró. Vuelve a abrirlo desde Criterio («📷 Corregir en papel»).</p></div>');
+    ES = { d: d, hechas: {}, estado: 'buscando', estable: 0, previo: null, sinHoja: 0, n: 0 };
+    return db.ref('escaner_res/' + ESCOD).once('value').then(function (r) {
+      var v = r.val() || {}; Object.keys(v).forEach(function (h) { ES.hechas[h] = { nota: v[h].notaGuardada || v[h].nota }; ES.n++; });
+      return cargarJsQR();
+    }).then(pantallaEscaner);
+  }).catch(function () { raiz(marca() + '<div class="caja"><h2>No se ha podido abrir</h2><p class="sub">Revisa la conexión y recarga la página.</p></div>'); });
+}
+function pantallaEscaner() {
+  raiz('');
+  var f = document.createElement('div'); f.className = 'escaner';
+  f.innerHTML = '<div class="esc-cab"><button class="esc-btn" id="esc-fin">✕ Terminar</button><div class="esc-tit">' + esc(ES.d.titulo) + '<small id="esc-cuenta"></small></div><button class="esc-btn" id="esc-luz" hidden>🔦</button></div>' +
+    '<div class="esc-visor"><video id="esc-video" playsinline muted autoplay></video><canvas class="capa" id="esc-capa"></canvas>' +
+    '<div class="esc-pista" id="esc-pista">Pon la hoja de respuestas delante: que se vean los 4 cuadrados negros</div><div class="esc-res" id="esc-res" hidden></div></div>';
+  document.body.appendChild(f);
+  cuentaEsc();
+  $('#esc-fin').onclick = terminarEscaner;
+  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (st) {
+    ES.stream = st; var v = $('#esc-video'); v.srcObject = st; v.play().catch(function () {});
+    try { var tr = st.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; ES.track = tr; if (cap.torch) { $('#esc-luz').hidden = false; $('#esc-luz').onclick = function () { ES.luz = !ES.luz; tr.applyConstraints({ advanced: [{ torch: ES.luz }] }).catch(function () {}); }; } } catch (e) {}
+    ES.timer = setTimeout(cicloEsc, 300);
+  }).catch(function (e) {
+    f.remove();
+    raiz(marca() + '<div class="caja"><h2>Sin cámara</h2><p class="sub">' + (e && e.name === 'NotAllowedError' ? 'Has denegado el permiso de la cámara. Actívalo para esta página en los ajustes del navegador y recarga.' : 'No se ha podido abrir la cámara de este dispositivo.') + '</p></div>');
+  });
+}
+function terminarEscaner() {
+  if (ES) { clearTimeout(ES.timer); if (ES.stream) ES.stream.getTracks().forEach(function (t) { t.stop(); }); }
+  var n = ES ? ES.n : 0; ES = null; var f = $('.escaner'); if (f) f.remove();
+  raiz(marca() + '<div class="caja" style="text-align:center"><div style="font-size:54px">✅</div><h2>' + n + (n === 1 ? ' hoja corregida' : ' hojas corregidas') + '</h2><p class="sub">Las notas pasan solas a Criterio. Ya puedes cerrar esta pestaña.<br>Para seguir, recarga la página.</p></div>');
+}
+function cuentaEsc() { var c = $('#esc-cuenta'); if (c) c.textContent = ES.n ? (ES.n === 1 ? '1 corregida' : ES.n + ' corregidas') : 'Ninguna corregida aún'; }
+function pistaEsc(t) { var p = $('#esc-pista'); if (p && p.textContent !== t) p.textContent = t; }
+function pitidoEsc(ok) {
+  try { var A = window.__ac || (window.__ac = new (window.AudioContext || window.webkitAudioContext)()), o = A.createOscillator(), g = A.createGain();
+    o.frequency.value = ok ? 1046 : 440; g.gain.value = 0.12; o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + (ok ? 0.12 : 0.25)); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(ok ? 50 : [60, 60, 60]); } catch (e) {}
+}
+function fotoEsc(max) {
+  var v = $('#esc-video'); if (!v || !v.videoWidth) return null;
+  var k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var cx = cv.getContext('2d'); cx.drawImage(v, 0, 0, w, h);
+  return { img: cx.getImageData(0, 0, w, h), canvas: cv };
+}
+function capaEscP(cuatro, fw, fh, color) {
+  var v = $('#esc-video'), c = $('#esc-capa'); if (!v || !c) return;
+  var W = v.clientWidth, H = v.clientHeight; c.width = W; c.height = H;
+  var cx = c.getContext('2d'); cx.clearRect(0, 0, W, H); if (!cuatro) return;
+  var k = Math.min(W / fw, H / fh), ox = (W - fw * k) / 2, oy = (H - fh * k) / 2;
+  cx.strokeStyle = color; cx.fillStyle = color; cx.lineWidth = 3; cx.beginPath();
+  cuatro.forEach(function (p, i) { var x = ox + p.x * k, y = oy + p.y * k; if (i) cx.lineTo(x, y); else cx.moveTo(x, y); });
+  cx.closePath(); cx.globalAlpha = 0.18; cx.fill(); cx.globalAlpha = 1; cx.stroke();
+  cuatro.forEach(function (p) { cx.fillRect(ox + p.x * k - 9, oy + p.y * k - 9, 18, 18); });
+}
+function cicloEsc() {
+  if (!ES) return;
+  var sig = function (ms) { if (ES) ES.timer = setTimeout(cicloEsc, ms); };
+  if (ES.estado === 'leyendo' || ES.estado === 'revisando') return sig(250);
+  var fr = fotoEsc(720); if (!fr) return sig(250);
+  var G = prepararGris(fr.img), cuatro = elegirCuatro(buscarMarcas(G));
+  var ok = cuatro && areaCuad(cuatro) > fr.img.width * fr.img.height * 0.12;
+  if (!ok) {
+    capaEscP(null); ES.estable = 0; ES.previo = null; ES.sinHoja++;
+    if (ES.sinHoja >= 2) ES.estado = 'buscando';
+    if (ES.estado === 'buscando') pistaEsc(cuatro ? 'Acerca un poco el móvil a la hoja' : 'Pon la hoja de respuestas delante: que se vean los 4 cuadrados negros');
+    return sig(220);
+  }
+  ES.sinHoja = 0;
+  var mov = 1;
+  if (ES.previo) { mov = 0; cuatro.forEach(function (p, i) { mov = Math.max(mov, Math.hypot(p.x - ES.previo[i].x, p.y - ES.previo[i].y)); }); mov /= fr.img.width; }
+  ES.previo = cuatro;
+  if (mov > 0.06 && ES.estado === 'hecha') ES.estado = 'buscando';
+  ES.estable = mov < 0.015 ? ES.estable + 1 : 0;
+  capaEscP(cuatro, fr.img.width, fr.img.height, ES.estado === 'hecha' ? '#34c759' : ES.estable ? '#ffd60a' : '#ffffff');
+  if (ES.estado === 'hecha') return sig(250);
+  pistaEsc(ES.estable ? 'Quieto… leyendo' : 'Sujeta el móvil quieto');
+  if (ES.estable < 2) return sig(150);
+  ES.estado = 'leyendo';
+  setTimeout(function () { leerEsc(); sig(200); }, 10);
+}
+function resEsc(html, tipo) {
+  var r = $('#esc-res'); if (!r) return;
+  r.className = 'esc-res ' + tipo; r.innerHTML = html; r.hidden = false;
+  pistaEsc('Quita la hoja y pon la siguiente');
+  clearTimeout(ES.tRes); ES.tRes = setTimeout(function () { var x = $('#esc-res'); if (x) x.hidden = true; }, 4500);
+}
+function notaEsc(resp, pids) {
+  var ps = ES.d.preguntas || [], puntos = 0;
+  if (pids && pids.length) ps = ps.filter(function (p) { return pids.indexOf(p.id) >= 0; }); 
+  ps.forEach(function (p) { if (resp[p.id] === undefined) return; if (Number(resp[p.id]) === Number(p.c)) puntos++; else if (ES.d.penaliza) puntos -= 1 / Math.max(1, p.n - 1); });
+  return Math.round(Math.max(0, puntos) / Math.max(1, ps.length) * 10 * 100) / 100;
+}
+function fmtN(n) { return String(Math.round(Number(n) * 100) / 100).replace('.', ','); }
+function leerEsc() {
+  var fr = fotoEsc(1700); if (!fr || !ES) { if (ES) ES.estado = 'buscando'; return; }
+  var det; try { det = detectarHoja(fr.img); } catch (e) { ES.estado = 'buscando'; return; }
+  if (det.error) { ES.estado = 'buscando'; return; }
+  if (!det.qr) { ES.estado = 'buscando'; ES.estable = 0; pistaEsc('No leo el código QR: acerca un poco el móvil y que no haya brillos'); return; }
+  var hid = det.qr.hojaId, hoja = ES.d.hojas[hid];
+  if (!hoja) { ES.estado = 'hecha'; resEsc('<b>Esta hoja es de otro examen</b>', 'mal'); pitidoEsc(false); return; }
+  if (ES.hechas[hid]) { ES.estado = 'hecha'; resEsc(esc(hoja.n) + ' · <b>' + fmtN(ES.hechas[hid].nota) + '</b><small>Ya estaba corregida</small>', 'ya'); return; }
+  var L = plantillaHoja(det.qr.W, det.qr.H, det.qr.n, det.qr.nOp);
+  var lec = leerBurbujas(det, L);
+  if (!lec || lec.calidad < 0.07) { ES.estado = 'buscando'; ES.estable = 0; pistaEsc('No encaja bien: pon la hoja más plana y de frente'); return; }
+  var porId = {}; (ES.d.preguntas || []).forEach(function (p) { porId[p.id] = p; });
+  var filas = ((hoja.o || {}).p || []).map(function (pid, i) {
+    var p = porId[pid], fl = lec.filas[i] || { s: [] }, nO = p ? p.n : det.qr.nOp, dec = decidirFila(fl.s, nO);
+    return { pid: pid, p: p, nOp: nO, eleg: dec.eleg, dudosa: dec.dudosa, i: i };
+  });
+  var A = { hid: hid, hoja: hoja, filas: filas, canvas: fr.canvas, img: fr.img, lec: lec, L: L };
+  var dudas = filas.filter(function (f) { return f.dudosa; });
+  if (dudas.length) { ES.estado = 'revisando'; pitidoEsc(false); revisarEsc(A, dudas); return; }
+  enviarEsc(A);
+}
+function respEsc(A) { var r = {}; A.filas.forEach(function (f) { if (f.eleg !== null && f.p) r[f.pid] = ((A.hoja.o.o || {})[f.pid] || [])[f.eleg]; }); return r; }
+function enviarEsc(A) {
+  var resp = respEsc(A), nota = notaEsc(resp, (A.hoja.o || {}).p), foto = '';
+  try { var c2 = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(A.canvas.width, A.canvas.height)); c2.width = Math.round(A.canvas.width * k); c2.height = Math.round(A.canvas.height * k); c2.getContext('2d').drawImage(A.canvas, 0, 0, c2.width, c2.height); foto = c2.toDataURL('image/jpeg', 0.6); } catch (e) {}
+  ES.hechas[A.hid] = { nota: nota }; ES.n++; ES.estado = 'hecha'; cuentaEsc();
+  resEsc(esc(A.hoja.n) + ' · <b>' + fmtN(nota) + '</b><small>✓ Enviada a Criterio</small>', 'ok'); pitidoEsc(true);
+  db.ref('escaner_res/' + ESCOD + '/' + A.hid).set({ resp: resp, nota: nota, dudas: A.filas.filter(function (f) { return f.revisada; }).length, foto: foto, t: Date.now() })
+    .catch(function () { if (!ES) return; delete ES.hechas[A.hid]; ES.n--; cuentaEsc(); resEsc('<b>No se ha enviado</b><small>Sin conexión: vuelve a ponerla delante</small>', 'mal'); ES.estado = 'buscando'; });
+}
+ 
+function revisarEsc(A, dudas) {
+  var v = $('.esc-visor'), d = document.createElement('div'); d.className = 'esc-rev';
+  d.innerHTML = '<h2>' + esc(A.hoja.n) + '</h2><p>' + (dudas.length === 1 ? 'Hay 1 marca dudosa' : 'Hay ' + dudas.length + ' marcas dudosas') + ' (tachón, dos marcadas o marca flojita). Mírala en la hoja y toca la buena.</p><canvas id="esc-rev-cv"></canvas>' +
+    dudas.map(function (f) {
+      var b = ''; for (var j = 0; j < f.nOp; j++) b += '<button data-i="' + f.i + '" data-j="' + j + '" class="' + (f.eleg === j ? 'sel' : '') + '">' + 'ABCDEFGH'[j] + '</button>';
+      return '<div class="esc-fila"><span class="n">' + (f.i + 1) + '.</span>' + b + '<button class="blanco' + (f.eleg === null ? ' sel' : '') + '" data-i="' + f.i + '" data-j="-1">En blanco</button></div>';
+    }).join('') +
+    '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="esc-rev-no" style="flex:1">Descartar</button><button class="btn primario" id="esc-rev-ok" style="flex:2">✓ Guardar</button></div>';
+  v.appendChild(d);
+  
+  try {
+    var L = A.L, Hm = A.lec.Hm, ppm = 3.4, y0 = L.y0 - 2, y1 = Math.min(L.H - 14, L.y0 + 8 + L.rh * L.porCol), x0 = 12, x1 = Math.min(L.W - 12, L.x0 + (L.cols - 1) * L.cw + 11 + L.bs * L.nOp + 8);
+    var cv = $('#esc-rev-cv'), w = Math.round((x1 - x0) * ppm), h = Math.round((y1 - y0) * ppm); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d'), out = cx.createImageData(w, h), src = A.img.data, sw = A.img.width, sh = A.img.height;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var p = Hm(x0 + x / ppm, y0 + y / ppm), px = Math.round(p[0]), py = Math.round(p[1]), o = (y * w + x) * 4;
+      if (px >= 0 && py >= 0 && px < sw && py < sh) { var q = (py * sw + px) * 4; out.data[o] = src[q]; out.data[o + 1] = src[q + 1]; out.data[o + 2] = src[q + 2]; } else { out.data[o] = out.data[o + 1] = out.data[o + 2] = 235; } out.data[o + 3] = 255; }
+    cx.putImageData(out, 0, 0);
+    dudas.forEach(function (f) { var fila = L.burbujas[f.i], dd = A.lec.desp[f.i] || { dx: 0, dy: 0 }; if (!fila) return;
+      cx.strokeStyle = '#ff9500'; cx.lineWidth = 3; cx.strokeRect((fila.num.x - 9 + dd.dx - x0) * ppm, (fila.num.y - L.rh / 2 + dd.dy - y0) * ppm, (13 + L.bs * L.nOp) * ppm, L.rh * ppm); });
+  } catch (e) {}
+  d.querySelectorAll('.esc-fila button').forEach(function (b) { b.onclick = function () {
+    var f = A.filas[Number(b.getAttribute('data-i'))], j = Number(b.getAttribute('data-j')); f.eleg = j < 0 ? null : j; f.revisada = true;
+    b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('sel', x === b); });
+  }; });
+  $('#esc-rev-no').onclick = function () { d.remove(); ES.estado = 'hecha'; pistaEsc('Descartada: quita la hoja'); };
+  $('#esc-rev-ok').onclick = function () { dudas.forEach(function (f) { f.revisada = true; }); d.remove(); enviarEsc(A); };
+}
+</script>
+</body>
+</html>
